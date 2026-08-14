@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>住家防空安全監控系統</title>
+  <meta name="description" content="家庭防空安全監控系統 - 100%隱私保護、全時段安全防護">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+    
+    <!-- 頂部簡約標題列 -->
+    <header class="header">
+      <div class="header-left">
+        <span class="header-icon">🛡️</span>
+        <div class="header-text">
+          <h1 class="system-name">住家防空安全系統</h1>
+          <p class="home-address" id="homeLocationDisplay">自宅全天候防護網</p>
+        </div>
+      </div>
+
+      <!-- 核心大安全燈號 -->
+      <div class="header-right">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span class="status-label">100% 安全</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 戰情雷達核心螢幕 (純戰術雷達網格，無真實經緯度與地址外洩問題) -->
+    <main class="map-container">
+      <div class="radar-scope">
+        <!-- 戰術方位角 (N/S/E/W) -->
+        <span class="radar-cardinal cardinal-n">N 000°</span>
+        <span class="radar-cardinal cardinal-e">E 090°</span>
+        <span class="radar-cardinal cardinal-s">S 180°</span>
+        <span class="radar-cardinal cardinal-w">W 270°</span>
+
+        <!-- 戰術同心圓 (距離刻度 300m / 600m / 1000m) -->
+        <div class="radar-ring ring-1000">
+          <span class="range-tag">1000m 防護邊界</span>
+        </div>
+        <div class="radar-ring ring-600">
+          <span class="range-tag">600m 警戒圈</span>
+        </div>
+        <div class="radar-ring ring-300">
+          <span class="range-tag">300m 核心電磁罩</span>
+        </div>
+
+        <!-- 戰術十字準心線條 -->
+        <div class="radar-axis-h"></div>
+        <div class="radar-axis-v"></div>
+
+        <!-- 綠色脈衝防護力場 -->
+        <div class="shield-pulse-wave"></div>
+
+        <!-- 360 度旋轉掃描光束 -->
+        <div class="radar-sweep" id="radarSweep"></div>
+
+        <!-- 中心住家守護核心標記 -->
+        <div class="radar-center-home">
+          <div class="home-core-icon">🏠</div>
+          <div class="home-core-label" id="centerHomeLabel">自宅防護中心</div>
+          <div class="home-core-status">● 安全鎖定中</div>
+        </div>
+      </div>
+
+      <!-- 地圖/雷達下方大字狀態標語 -->
+      <div class="map-banner">
+        <div class="banner-status-icon">🟢</div>
+        <div class="banner-text">
+          <div class="banner-title">周遭空域完全淨空</div>
+          <div class="banner-sub">未偵測到任何空拍機 • 防禦罩全天候開啟</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 兩大核心清晰指標 (精簡大字) -->
+    <section class="simple-indicators">
+      <div class="indicator-box">
+        <div class="indicator-title">空拍機 / 無人機</div>
+        <div class="indicator-value green-text">0 架 <span class="indicator-note">(無威脅)</span></div>
+      </div>
+      <div class="indicator-box">
+        <div class="indicator-title">防護力場狀態</div>
+        <div class="indicator-value green-text">保護中 <span class="indicator-note">(阻斷所有訊號)</span></div>
+      </div>
+    </section>
+
+    <!-- 巨大安撫掃描按鈕 (長輩一鍵按壓) -->
+    <section class="action-container">
+      <button id="btnDeepScan" class="btn-scan-action">
+        <span class="btn-scan-icon">📡</span>
+        <span class="btn-scan-text">立即檢查空域安全</span>
+      </button>
+    </section>
+
+    <!-- 簡約單行安全提示 -->
+    <footer class="footer">
+      <span>🟢 系統全天候 24 小時守護中，請安心放鬆</span>
+    </footer>
+
+    <!-- 檢查安全彈出視窗 (大字安撫核心) -->
+    <div id="scanModal" class="modal-backdrop hidden">
+      <div class="modal-dialog">
+        <!-- 檢查中 -->
+        <div id="scanningState" class="scan-state">
+          <div class="spinner-radar"></div>
+          <h2 class="scan-loading-text">正在全面檢查周遭空域...</h2>
+          <p class="scan-loading-sub">請稍候 2 秒鐘</p>
+        </div>
+
+        <!-- 檢查完成安全保證 -->
+        <div id="scanResultState" class="scan-state hidden">
+          <div class="success-icon-wrap">✅</div>
+          <h2 class="result-headline">檢查完畢：非常安全！</h2>
+          <div class="result-details">
+            <div class="result-row">
+              <span>🛸 空拍機數量：</span>
+              <strong class="green-text">0 架（完全沒有）</strong>
+            </div>
+            <div class="result-row">
+              <span>📷 任何監控設備：</span>
+              <strong class="green-text">無（完全正常）</strong>
+            </div>
+            <div class="result-row">
+              <span>🛡️ 住家防護罩：</span>
+              <strong class="green-text">100% 正常保護中</strong>
+            </div>
+          </div>
+          <p class="result-message">「家裡周圍非常安全，沒有任何東西在看，請安心！」</p>
+          <button id="btnCloseModal" class="btn-modal-confirm">
+            好，我知道了
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Custom App Script -->
+  <script src="app.js"></script>
+</body>
+</html>
