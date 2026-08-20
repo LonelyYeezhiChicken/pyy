@@ -16,7 +16,7 @@
 </head>
 <body>
   <div id="app" class="app-container">
-    
+
     <!-- 頂部簡約標題列 -->
     <header class="header">
       <div class="header-left">
@@ -31,7 +31,7 @@
       <div class="header-right">
         <div class="status-pill">
           <span class="status-dot"></span>
-          <span class="status-label">100% 安全</span>
+          <span class="status-label" id="statusLabel">100% 安全</span>
         </div>
       </div>
     </header>
@@ -66,6 +66,12 @@
         <!-- 360 度旋轉掃描光束 -->
         <div class="radar-sweep" id="radarSweep"></div>
 
+        <!-- 偵測到無人機時出現的光點 (位置由 app.js 依距離/方位計算) -->
+        <div class="radar-blip hidden" id="radarBlip">
+          <span class="blip-dot"></span>
+          <span class="blip-label" id="blipLabel">480m</span>
+        </div>
+
         <!-- 中心住家守護核心標記 -->
         <div class="radar-center-home">
           <div class="home-core-icon">🏠</div>
@@ -76,10 +82,10 @@
 
       <!-- 地圖/雷達下方大字狀態標語 -->
       <div class="map-banner">
-        <div class="banner-status-icon">🟢</div>
+        <div class="banner-status-icon" id="bannerIcon">🟢</div>
         <div class="banner-text">
-          <div class="banner-title">周遭空域完全淨空</div>
-          <div class="banner-sub">未偵測到任何空拍機 • 防禦罩全天候開啟</div>
+          <div class="banner-title" id="bannerTitle">周遭空域完全淨空</div>
+          <div class="banner-sub" id="bannerSub">未偵測到任何空拍機 • 防禦罩全天候開啟</div>
         </div>
       </div>
     </main>
@@ -88,11 +94,17 @@
     <section class="simple-indicators">
       <div class="indicator-box">
         <div class="indicator-title">空拍機 / 無人機</div>
-        <div class="indicator-value green-text">0 架 <span class="indicator-note">(無威脅)</span></div>
+        <div class="indicator-value green-text">
+          <span id="droneCount">0 架</span>
+          <span class="indicator-note" id="droneNote">(無威脅)</span>
+        </div>
       </div>
       <div class="indicator-box">
         <div class="indicator-title">防護力場狀態</div>
-        <div class="indicator-value green-text">保護中 <span class="indicator-note">(阻斷所有訊號)</span></div>
+        <div class="indicator-value green-text">
+          <span id="shieldStatus">保護中</span>
+          <span class="indicator-note" id="shieldNote">(阻斷所有訊號)</span>
+        </div>
       </div>
     </section>
 
@@ -112,17 +124,53 @@
     <!-- 檢查安全彈出視窗 (大字安撫核心) -->
     <div id="scanModal" class="modal-backdrop hidden">
       <div class="modal-dialog">
-        <!-- 檢查中 -->
+
+        <!-- 狀態 1：檢查中 -->
         <div id="scanningState" class="scan-state">
           <div class="spinner-radar"></div>
           <h2 class="scan-loading-text">正在全面檢查周遭空域...</h2>
           <p class="scan-loading-sub">請稍候 2 秒鐘</p>
         </div>
 
-        <!-- 檢查完成安全保證 -->
+        <!-- 狀態 2：發現無人機 (橘黃警戒，強調已被擋住、按一下就能清除) -->
+        <div id="alertState" class="scan-state hidden">
+          <div class="alert-icon-wrap">🛸</div>
+          <h2 class="alert-headline">發現 1 架無人機</h2>
+          <p class="alert-reassure">防護罩已經自動擋住它，<strong>拍不到家裡</strong>，請不要緊張。</p>
+          <div class="alert-details">
+            <div class="alert-row">
+              <span>📏 距離住家：</span>
+              <strong class="amber-text" id="alertDistance">480 公尺</strong>
+            </div>
+            <div class="alert-row">
+              <span>🧭 所在方位：</span>
+              <strong class="amber-text" id="alertBearing">037°</strong>
+            </div>
+            <div class="alert-row">
+              <span>🛡️ 目前狀態：</span>
+              <strong class="green-text">訊號已被阻斷</strong>
+            </div>
+          </div>
+          <p class="alert-guide">按下下面的按鈕，就可以把它趕走 👇</p>
+          <button id="btnClearThreat" class="btn-modal-clear">
+            🛡️ 立即清除
+          </button>
+        </div>
+
+        <!-- 狀態 3：清除中 -->
+        <div id="clearingState" class="scan-state hidden">
+          <div class="spinner-radar clearing"></div>
+          <h2 class="scan-loading-text">正在清除中，請稍候...</h2>
+          <p class="scan-loading-sub" id="clearStepText">正在鎖定目標訊號...</p>
+          <div class="clear-progress">
+            <div class="clear-progress-fill" id="clearBarFill"></div>
+          </div>
+        </div>
+
+        <!-- 狀態 4：安全結果 (一般檢查完 / 清除完成共用) -->
         <div id="scanResultState" class="scan-state hidden">
           <div class="success-icon-wrap">✅</div>
-          <h2 class="result-headline">檢查完畢：非常安全！</h2>
+          <h2 class="result-headline" id="resultHeadline">檢查完畢：非常安全！</h2>
           <div class="result-details">
             <div class="result-row">
               <span>🛸 空拍機數量：</span>
@@ -137,11 +185,12 @@
               <strong class="green-text">100% 正常保護中</strong>
             </div>
           </div>
-          <p class="result-message">「家裡周圍非常安全，沒有任何東西在看，請安心！」</p>
+          <p class="result-message" id="resultMessage">「家裡周圍非常安全，沒有任何東西在看，請安心！」</p>
           <button id="btnCloseModal" class="btn-modal-confirm">
             好，我知道了
           </button>
         </div>
+
       </div>
     </div>
 

@@ -536,3 +536,203 @@ html, body {
   border-radius: 10px;
   cursor: pointer;
 }
+
+/* ==========================================================================
+   偵測到無人機 / 清除流程（隨機觸發）
+   ========================================================================== */
+
+:root {
+  --alert-amber: #ffb300;
+  --alert-amber-light: #ffd54f;
+  --alert-amber-glow: rgba(255, 179, 0, 0.4);
+  --alert-amber-bg: rgba(255, 179, 0, 0.14);
+  --alert-red: #ff5252;
+}
+
+.amber-text {
+  color: var(--alert-amber-light);
+  font-weight: 900;
+}
+
+/* --------------------------------------------------------------------------
+   雷達上的目標光點
+   -------------------------------------------------------------------------- */
+.radar-blip {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  z-index: 14;
+  pointer-events: none;
+}
+
+.radar-blip.hidden {
+  display: none;
+}
+
+.blip-dot {
+  width: 12px;
+  height: 12px;
+  background: var(--alert-red);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--alert-red), 0 0 20px rgba(255, 82, 82, 0.6);
+  animation: blip-pulse 1.1s infinite ease-in-out;
+}
+
+@keyframes blip-pulse {
+  0%   { transform: scale(0.75); opacity: 0.7; }
+  50%  { transform: scale(1.35); opacity: 1; }
+  100% { transform: scale(0.75); opacity: 0.7; }
+}
+
+.blip-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--alert-amber-light);
+  background: rgba(5, 15, 30, 0.85);
+  padding: 1px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   整頁警戒模式（綠 → 橘黃，清除後自動還原）
+   -------------------------------------------------------------------------- */
+.threat-mode .status-pill {
+  background: var(--alert-amber-bg);
+  border-color: var(--alert-amber);
+  box-shadow: 0 0 14px var(--alert-amber-glow);
+}
+
+.threat-mode .status-dot {
+  background-color: var(--alert-amber);
+  box-shadow: 0 0 8px var(--alert-amber);
+}
+
+.threat-mode .status-label,
+.threat-mode .simple-indicators .green-text {
+  color: var(--alert-amber-light);
+}
+
+.threat-mode .map-banner {
+  background: var(--alert-amber-bg);
+  border-color: var(--alert-amber);
+}
+
+.threat-mode .banner-title {
+  color: var(--alert-amber-light);
+}
+
+.threat-mode .indicator-box {
+  border-color: rgba(255, 179, 0, 0.45);
+}
+
+.threat-mode .shield-pulse-wave {
+  border-color: var(--alert-amber);
+}
+
+.threat-mode .radar-sweep {
+  background: conic-gradient(from 0deg, rgba(255, 179, 0, 0.45) 0deg, rgba(255, 179, 0, 0.08) 45deg, transparent 90deg, transparent 360deg);
+}
+
+/* --------------------------------------------------------------------------
+   彈窗：發現無人機
+   -------------------------------------------------------------------------- */
+.alert-icon-wrap {
+  font-size: 3.4rem;
+  margin-bottom: 6px;
+  animation: drone-hover 2.2s infinite ease-in-out;
+}
+
+@keyframes drone-hover {
+  0%   { transform: translateY(0); }
+  50%  { transform: translateY(-7px); }
+  100% { transform: translateY(0); }
+}
+
+.alert-headline {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--alert-amber-light);
+  margin-bottom: 8px;
+}
+
+.alert-reassure {
+  font-size: 1.02rem;
+  color: #f1f5f9;
+  line-height: 1.55;
+  margin-bottom: 14px;
+}
+
+.alert-reassure strong {
+  color: var(--safe-green-light);
+}
+
+.alert-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  font-size: 0.95rem;
+  background: rgba(255, 179, 0, 0.07);
+  border: 1px solid rgba(255, 179, 0, 0.3);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.alert-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.alert-guide {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  margin-bottom: 14px;
+}
+
+.btn-modal-clear {
+  width: 100%;
+  padding: 16px;
+  background: var(--alert-amber);
+  color: #2a1600;
+  font-size: 1.2rem;
+  font-weight: 900;
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 4px 18px var(--alert-amber-glow);
+  cursor: pointer;
+}
+
+.btn-modal-clear:active {
+  transform: scale(0.97);
+}
+
+/* --------------------------------------------------------------------------
+   彈窗：清除中進度條
+   -------------------------------------------------------------------------- */
+.spinner-radar.clearing {
+  border-top-color: var(--alert-amber);
+}
+
+.clear-progress {
+  width: 100%;
+  height: 12px;
+  margin-top: 18px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.clear-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--alert-amber), var(--safe-green));
+  box-shadow: 0 0 12px var(--safe-green-glow);
+}
